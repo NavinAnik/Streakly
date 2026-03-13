@@ -8,6 +8,7 @@ import { HabitCard } from "@/components/habits/HabitCard";
 import { HabitForm, type HabitFormData } from "@/components/habits/HabitForm";
 import { HabitCalendar } from "@/components/habits/HabitCalendar";
 import { startOfDay, subDays } from "date-fns";
+import { apiFetch } from "@/lib/api";
 
 export interface HabitWithStreaks {
   id: string;
@@ -30,7 +31,7 @@ export default function HabitsPage() {
   const [calendarDates, setCalendarDates] = useState<string[]>([]);
 
   const fetchHabits = useCallback(async () => {
-    const res = await fetch("/api/habits");
+    const res = await apiFetch("/api/habits");
     if (res.ok) {
       const data = await res.json();
       setHabits(data);
@@ -39,7 +40,7 @@ export default function HabitsPage() {
 
   const fetchTodayLogs = useCallback(async () => {
     const today = startOfDay(new Date()).toISOString();
-    const res = await fetch(`/api/habits/log?date=${today}`);
+    const res = await apiFetch(`/api/habits/log?date=${today}`);
     if (res.ok) {
       const data = await res.json();
       setCompletedToday(new Set(data.habitIds ?? []));
@@ -49,7 +50,7 @@ export default function HabitsPage() {
   const fetchCalendarLogs = useCallback(async () => {
     const to = startOfDay(new Date());
     const from = subDays(to, 83);
-    const res = await fetch(
+    const res = await apiFetch(
       `/api/habits/log?from=${from.toISOString()}&to=${to.toISOString()}`
     );
     if (res.ok) {
@@ -67,7 +68,7 @@ export default function HabitsPage() {
   }, [fetchHabits, fetchTodayLogs, fetchCalendarLogs]);
 
   async function handleToggle(habitId: string, completed: boolean) {
-    const res = await fetch("/api/habits/log", {
+    const res = await apiFetch("/api/habits/log", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ habitId, completed }),
@@ -85,7 +86,7 @@ export default function HabitsPage() {
   }
 
   async function handleAdd(data: HabitFormData) {
-    const res = await fetch("/api/habits", {
+    const res = await apiFetch("/api/habits", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -99,7 +100,7 @@ export default function HabitsPage() {
 
   async function handleEdit(data: HabitFormData) {
     if (!editing) return;
-    const res = await fetch(`/api/habits/${editing.id}`, {
+    const res = await apiFetch(`/api/habits/${editing.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -113,7 +114,7 @@ export default function HabitsPage() {
   }
 
   async function handleDelete(habit: HabitWithStreaks) {
-    const res = await fetch(`/api/habits/${habit.id}`, { method: "DELETE" });
+    const res = await apiFetch(`/api/habits/${habit.id}`, { method: "DELETE" });
     if (res.ok) {
       setHabits((prev) => prev.filter((h) => h.id !== habit.id));
       setCompletedToday((prev) => {

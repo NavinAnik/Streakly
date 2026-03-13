@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { apiFetch } from "@/lib/api";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
@@ -32,7 +33,7 @@ export default function TasksPage() {
   const fetchTasks = useCallback(async () => {
     const params = new URLSearchParams();
     if (filter !== "all") params.set("status", filter);
-    const res = await fetch(`/api/tasks?${params}`);
+    const res = await apiFetch(`/api/tasks?${params}`);
     if (res.ok) {
       const data = await res.json();
       setTasks(data);
@@ -61,7 +62,7 @@ export default function TasksPage() {
   });
 
   async function handleToggle(id: string, completed: boolean) {
-    const res = await fetch(`/api/tasks/${id}`, {
+    const res = await apiFetch(`/api/tasks/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ completed }),
@@ -73,7 +74,7 @@ export default function TasksPage() {
   }
 
   async function handleAdd(data: TaskFormData) {
-    const res = await fetch("/api/tasks", {
+    const res = await apiFetch("/api/tasks", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -90,7 +91,7 @@ export default function TasksPage() {
 
   async function handleEdit(data: TaskFormData) {
     if (!editing) return;
-    const res = await fetch(`/api/tasks/${editing.id}`, {
+    const res = await apiFetch(`/api/tasks/${editing.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -107,7 +108,7 @@ export default function TasksPage() {
   }
 
   async function handleDelete(task: TaskItem) {
-    const res = await fetch(`/api/tasks/${task.id}`, { method: "DELETE" });
+    const res = await apiFetch(`/api/tasks/${task.id}`, { method: "DELETE" });
     if (res.ok) {
       setTasks((prev) => prev.filter((t) => t.id !== task.id));
       setDeleting(null);

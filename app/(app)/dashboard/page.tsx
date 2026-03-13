@@ -6,6 +6,7 @@ import { TodayHabits } from "@/components/dashboard/TodayHabits";
 import { StatsCard } from "@/components/dashboard/StatsCard";
 import { MiniChart } from "@/components/dashboard/MiniChart";
 import { startOfDay } from "date-fns";
+import { apiFetch } from "@/lib/api";
 
 interface DashboardStats {
   habitsTotal: number;
@@ -29,7 +30,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
 
   const fetchHabits = useCallback(async () => {
-    const res = await fetch("/api/habits");
+    const res = await apiFetch("/api/habits");
     if (res.ok) {
       const data = await res.json();
       setHabits(data);
@@ -38,7 +39,7 @@ export default function DashboardPage() {
 
   const fetchTodayLogs = useCallback(async () => {
     const today = startOfDay(new Date()).toISOString();
-    const res = await fetch(`/api/habits/log?date=${today}`);
+    const res = await apiFetch(`/api/habits/log?date=${today}`);
     if (res.ok) {
       const data = await res.json();
       setCompletedToday(new Set(data.habitIds ?? []));
@@ -46,7 +47,7 @@ export default function DashboardPage() {
   }, []);
 
   const fetchStats = useCallback(async () => {
-    const res = await fetch("/api/analytics?scope=dashboard");
+    const res = await apiFetch("/api/analytics?scope=dashboard");
     if (res.ok) {
       const data = await res.json();
       setStats(data);
@@ -62,7 +63,7 @@ export default function DashboardPage() {
   }, [fetchHabits, fetchTodayLogs, fetchStats]);
 
   async function handleToggle(habitId: string, completed: boolean) {
-    const res = await fetch("/api/habits/log", {
+    const res = await apiFetch("/api/habits/log", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ habitId, completed }),

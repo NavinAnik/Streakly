@@ -6,6 +6,7 @@ import { MonthlyChart } from "@/components/analytics/MonthlyChart";
 import { ScoreCard } from "@/components/analytics/ScoreCard";
 import { StreakLeaderboard } from "@/components/analytics/StreakLeaderboard";
 import { HabitBreakdown } from "@/components/analytics/HabitBreakdown";
+import { apiFetch } from "@/lib/api";
 
 interface AnalyticsData {
   habitStats: { habitId: string; name: string; totalCompletions: number; last30Days: number }[];
@@ -32,8 +33,8 @@ export default function AnalyticsPage() {
     (async () => {
       setLoading(true);
       const [analyticsRes, habitsRes] = await Promise.all([
-        fetch("/api/analytics"),
-        fetch("/api/habits"),
+        apiFetch("/api/analytics"),
+        apiFetch("/api/habits"),
       ]);
       if (analyticsRes.ok) {
         const data = await analyticsRes.json();

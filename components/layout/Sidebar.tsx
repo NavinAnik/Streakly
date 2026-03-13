@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signOut } from "next-auth/react";
+import { useAuth } from "@/lib/auth-context";
 import {
   LayoutDashboard,
   ListTodo,
@@ -24,9 +24,10 @@ const nav = [
 export function Sidebar({
   user,
 }: {
-  user: { name?: string | null; email?: string | null; image?: string | null };
+  user: { id?: string; name?: string | null; email?: string | null };
 }) {
   const pathname = usePathname();
+  const { logout } = useAuth();
 
   return (
     <aside className="hidden md:flex flex-col w-64 min-h-screen border-r border-slate-700/50 bg-slate-900/50">
@@ -62,7 +63,7 @@ export function Sidebar({
           <ThemeToggle className="flex-1 justify-center" />
           <button
             type="button"
-            onClick={() => signOut({ callbackUrl: "/login" })}
+            onClick={logout}
             className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-400 hover:bg-slate-800 hover:text-red-400 transition-colors"
           >
             <LogOut className="h-4 w-4" />

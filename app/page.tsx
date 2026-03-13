@@ -1,9 +1,23 @@
-import { getServerSession } from "next-auth";
-import { redirect } from "next/navigation";
-import { authOptions } from "@/lib/auth";
+"use client";
 
-export default async function HomePage() {
-  const session = await getServerSession(authOptions);
-  if (session) redirect("/dashboard");
-  redirect("/login");
+import { useEffect } from "react";
+import { useAuth } from "@/lib/auth-context";
+
+export default function HomePage() {
+  const { user, loading } = useAuth();
+
+  useEffect(() => {
+    if (loading) return;
+    if (user) {
+      window.location.href = "/dashboard";
+    } else {
+      window.location.href = "/login";
+    }
+  }, [user, loading]);
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-slate-950">
+      <div className="text-slate-400">Loading...</div>
+    </div>
+  );
 }

@@ -1,10 +1,11 @@
 "use client";
 
-import { signIn } from "next-auth/react";
+import { useAuth } from "@/lib/auth-context";
 import { useState } from "react";
 import Link from "next/link";
 
 export default function LoginPage() {
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -15,16 +16,10 @@ export default function LoginPage() {
     setError("");
     setLoading(true);
     try {
-      const res = await signIn("credentials", {
-        email,
-        password,
-        redirect: false,
-      });
-      if (res?.error) {
-        setError("Invalid email or password");
-        return;
+      const result = await login(email, password);
+      if (result.error) {
+        setError(result.error);
       }
-      window.location.href = "/dashboard";
     } finally {
       setLoading(false);
     }
